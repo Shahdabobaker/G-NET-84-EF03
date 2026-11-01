@@ -29,8 +29,10 @@ internal class Program
         EnrollStudent(context, studentId: 999, courseId: 1);  
         EnrollStudent(context, studentId: 1, courseId: 999);
         Console.WriteLine("\n===== READ =====");
-        FindCourse(context, id: 1, title: "Advanced EF Core");      // both found
-        FindCourse(context, id: 999, title: "Not A Real Course");   // both not found
+        FindCourse(context, id: 1, title: "Advanced EF Core");      
+        FindCourse(context, id: 999, title: "Not A Real Course");
+        FilterCourses(context, minPrice: 30m, maxPrice: 70m);      
+        FilterCourses(context, minPrice: 1000m, maxPrice: 2000m);  
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -252,6 +254,33 @@ internal class Program
     }
     #endregion
 
+    #region Read: Filter courses
+    static void FilterCourses(LearningPlatformContext context, decimal minPrice, decimal maxPrice)
+    {
+        if (minPrice > maxPrice)
+        {
+            Console.WriteLine("[FilterCourses] The minimum price cannot be greater than the maximum price.");
+            return;
+        }
+
+        var courses = context.Courses
+                             .Where(c => c.Price >= minPrice && c.Price <= maxPrice)
+                             .OrderByDescending(c => c.Price)
+                             .Select(c => new { c.Title, c.Level, c.Price })
+                             .ToList();
+
+        Console.WriteLine($"[FilterCourses] Courses priced between {minPrice} and {maxPrice}:");
+
+        if (courses.Count == 0)
+        {
+            Console.WriteLine("   No courses found in this price range.");
+            return;
+        }
+
+        foreach (var c in courses)
+            Console.WriteLine($"   {c.Title} | {c.Level} | {c.Price}");
+    }
+    #endregion
 
 
 

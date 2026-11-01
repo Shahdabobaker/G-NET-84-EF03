@@ -45,7 +45,10 @@ internal class Program
         UpdateProgress(context, studentId: 1, courseId: 2, newProgress: 70);   
         UpdateProgress(context, studentId: 1, courseId: 2, newProgress: 100);   
         UpdateProgress(context, studentId: 1, courseId: 2, newProgress: 150);   
-        UpdateProgress(context, studentId: 999, courseId: 1, newProgress: 50);  
+        UpdateProgress(context, studentId: 999, courseId: 1, newProgress: 50);
+        PublishCourse(context, courseId: 6);     
+        PublishCourse(context, courseId: 6);    
+        PublishCourse(context, courseId: 999);   
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -434,6 +437,34 @@ internal class Program
             Console.WriteLine($"[UpdateProgress] Progress {oldProgress} -> {newProgress} (status: {enrollment.Status}).");
     }
     #endregion
+
+    #region Update: Publish a course
+    static void PublishCourse(LearningPlatformContext context, int courseId)
+    {
+        var course = context.Courses.Find(courseId);
+        if (course == null)
+        {
+            Console.WriteLine($"[PublishCourse] Course with Id {courseId} was not found.");
+            return;
+        }
+
+        if (course.IsPublished)
+        {
+            Console.WriteLine($"[PublishCourse] '{course.Title}' is already published (since {course.PublishedDate:yyyy-MM-dd}).");
+            return;
+        }
+
+        course.IsPublished = true;
+        course.PublishedDate = DateTime.Now;  
+
+        context.SaveChanges();
+
+        Console.WriteLine($"[PublishCourse] '{course.Title}' is now published on {course.PublishedDate:yyyy-MM-dd}.");
+    }
+    #endregion
+
+
+
 
 
 

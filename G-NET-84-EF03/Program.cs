@@ -37,7 +37,11 @@ internal class Program
         ShowSubCategories(context, categoryId: 99);
         CourseRoster(context, courseId: 1);     
         CourseRoster(context, courseId: 4);     
-        CourseRoster(context, courseId: 999);   
+        CourseRoster(context, courseId: 999);
+        Console.WriteLine("\n===== UPDATE =====");
+        ChangePrice(context, courseId: 1, newPrice: 54.99m);    
+        ChangePrice(context, courseId: 999, newPrice: 54.99m);  
+        ChangePrice(context, courseId: 1, newPrice: -5m);      
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -353,6 +357,39 @@ internal class Program
             Console.WriteLine($"   {name}");
     }
     #endregion
+
+    #region Update: Change a price
+    static void ChangePrice(LearningPlatformContext context, int courseId, decimal newPrice)
+    {
+        if (newPrice <= 0)
+        {
+            Console.WriteLine($"[ChangePrice] Invalid price {newPrice}: it must be greater than 0.");
+            return;
+        }
+
+        var course = context.Courses.Find(courseId);
+        if (course == null)
+        {
+            Console.WriteLine($"[ChangePrice] Course with Id {courseId} was not found.");
+            return;
+        }
+
+        if (course.Price == newPrice)
+        {
+            Console.WriteLine($"[ChangePrice] '{course.Title}' already costs {newPrice}. Nothing to change.");
+            return;
+        }
+
+        decimal oldPrice = course.Price;
+
+        course.Price = newPrice;   
+        context.SaveChanges();     
+
+        Console.WriteLine($"[ChangePrice] '{course.Title}': {oldPrice} -> {newPrice}");
+    }
+    #endregion
+
+
 
 
 

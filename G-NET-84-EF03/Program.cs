@@ -21,7 +21,8 @@ internal class Program
         AddInstructor(context);
         AddCourse(context, instructorId: 1, categoryId: 3);  
         AddCourse(context, instructorId: 99, categoryId: 3);  
-        AddCourse(context, instructorId: 1, categoryId: 99);  
+        AddCourse(context, instructorId: 1, categoryId: 99);
+        AddStudents(context);
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -153,4 +154,32 @@ internal class Program
         Console.WriteLine($"[AddCourse] Course added. Generated Id = {course.Id}");
     }
     #endregion
+
+    #region Create: Add several students
+    static void AddStudents(LearningPlatformContext context)
+    {
+        var newStudents = new List<Student>
+        {
+            new Student { FullName = "Mariam Fathy", Email = "mariam@mail.com", DateOfBirth = new DateTime(2000, 7, 14) },
+            new Student { FullName = "Hany Zaki",    Email = "hany@mail.com",   DateOfBirth = new DateTime(1997, 2, 20) },
+            new Student { FullName = "Dina Ashraf",  Email = "dina@mail.com",   DateOfBirth = new DateTime(2003, 9, 5)  }
+        };
+
+        // Email is unique: stop if any of them already exists
+        var emails = newStudents.Select(s => s.Email).ToList();
+        if (context.Students.Any(s => emails.Contains(s.Email)))
+        {
+            Console.WriteLine("[AddStudents] These students were already added before.");
+            return;
+        }
+
+        context.Students.AddRange(newStudents);
+        context.SaveChanges();   // one SaveChanges for all three
+
+        Console.WriteLine("[AddStudents] Students added:");
+        foreach (var s in newStudents)
+            Console.WriteLine($"   Id = {s.Id}, Name = {s.FullName}");
+    }
+    #endregion
+
 }

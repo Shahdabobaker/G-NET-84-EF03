@@ -41,7 +41,11 @@ internal class Program
         Console.WriteLine("\n===== UPDATE =====");
         ChangePrice(context, courseId: 1, newPrice: 54.99m);    
         ChangePrice(context, courseId: 999, newPrice: 54.99m);  
-        ChangePrice(context, courseId: 1, newPrice: -5m);      
+        ChangePrice(context, courseId: 1, newPrice: -5m);
+        UpdateProgress(context, studentId: 1, courseId: 2, newProgress: 70);   
+        UpdateProgress(context, studentId: 1, courseId: 2, newProgress: 100);   
+        UpdateProgress(context, studentId: 1, courseId: 2, newProgress: 150);   
+        UpdateProgress(context, studentId: 999, courseId: 1, newProgress: 50);  
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -388,6 +392,50 @@ internal class Program
         Console.WriteLine($"[ChangePrice] '{course.Title}': {oldPrice} -> {newPrice}");
     }
     #endregion
+
+    #region Update: Update progress
+    static void UpdateProgress(LearningPlatformContext context, int studentId, int courseId, int newProgress)
+    {
+        if (newProgress < 0 || newProgress > 100)
+        {
+            Console.WriteLine($"[UpdateProgress] Invalid progress {newProgress}: it must be between 0 and 100.");
+            return;
+        }
+        var enrollment = context.Enrollments.Find(studentId, courseId);
+        if (enrollment == null)
+        {
+            Console.WriteLine($"[UpdateProgress] No enrollment found for student {studentId} in course {courseId}.");
+            return;
+        }
+
+        if (enrollment.Status == EnrollmentStatus.Completed)
+        {
+            Console.WriteLine($"[UpdateProgress] Enrollment ({studentId}, {courseId}) is already Completed. Nothing to update.");
+            return;
+        }
+
+        if (enrollment.Status == EnrollmentStatus.Dropped)
+        {
+            Console.WriteLine($"[UpdateProgress] Enrollment ({studentId}, {courseId}) was Dropped. Progress cannot be updated.");
+            return;
+        }
+
+        int oldProgress = enrollment.Progress;
+        enrollment.Progress = newProgress;
+
+        if (newProgress == 100)
+            enrollment.Status = EnrollmentStatus.Completed;
+
+        context.SaveChanges();
+
+        if (newProgress == 100)
+            Console.WriteLine($"[UpdateProgress] Progress {oldProgress} -> 100. Status set to Completed.");
+        else
+            Console.WriteLine($"[UpdateProgress] Progress {oldProgress} -> {newProgress} (status: {enrollment.Status}).");
+    }
+    #endregion
+
+
 
 
 

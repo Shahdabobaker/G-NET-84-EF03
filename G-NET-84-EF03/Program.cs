@@ -17,6 +17,8 @@ internal class Program
         #region Part 02: Seeding from code (Students & Enrollments)
         SeedStudentsAndEnrollments(context);
         #endregion
+        Console.WriteLine("\n===== CREATE =====");
+        AddInstructor(context);
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -75,6 +77,33 @@ internal class Program
         {
             Console.WriteLine("Enrollments already exist, skipping seed.");
         }
+    }
+    #endregion
+    #region Create: Add an instructor
+    // Insert a new instructor and print the generated Id.
+    static void AddInstructor(LearningPlatformContext context)
+    {
+        string email = "khaled.mostafa@learn.com";
+
+        // Email is unique, so check first to avoid a crash on the second run
+        if (context.Instructors.Any(i => i.Email == email))
+        {
+            Console.WriteLine($"[AddInstructor] An instructor with email '{email}' already exists.");
+            return;
+        }
+
+        var instructor = new Instructor
+        {
+            FullName = "Khaled Mostafa",
+            Email = email,
+            Bio = "Cloud and DevOps engineer.",
+            JoinedDate = DateTime.Now
+        };
+
+        context.Instructors.Add(instructor);
+        context.SaveChanges();
+
+        Console.WriteLine($"[AddInstructor] Instructor added. Generated Id = {instructor.Id}");
     }
     #endregion
 }

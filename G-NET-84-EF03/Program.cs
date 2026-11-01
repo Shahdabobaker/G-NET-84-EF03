@@ -48,7 +48,10 @@ internal class Program
         UpdateProgress(context, studentId: 999, courseId: 1, newProgress: 50);
         PublishCourse(context, courseId: 6);     
         PublishCourse(context, courseId: 6);    
-        PublishCourse(context, courseId: 999);   
+        PublishCourse(context, courseId: 999);
+        Console.WriteLine("\n===== DELETE =====");
+        Unenroll(context, studentId: 3, courseId: 5);    
+        Unenroll(context, studentId: 999, courseId: 1);  
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -460,6 +463,23 @@ internal class Program
         context.SaveChanges();
 
         Console.WriteLine($"[PublishCourse] '{course.Title}' is now published on {course.PublishedDate:yyyy-MM-dd}.");
+    }
+    #endregion
+
+    #region Delete: Unenroll
+    static void Unenroll(LearningPlatformContext context, int studentId, int courseId)
+    {
+        var enrollment = context.Enrollments.Find(studentId, courseId);
+        if (enrollment == null)
+        {
+            Console.WriteLine($"[Unenroll] No enrollment found for student {studentId} in course {courseId}.");
+            return;
+        }
+
+        context.Enrollments.Remove(enrollment); 
+        context.SaveChanges();                    
+
+        Console.WriteLine($"[Unenroll] Enrollment of student {studentId} in course {courseId} was deleted.");
     }
     #endregion
 

@@ -56,7 +56,10 @@ internal class Program
         int tempCategoryId = CreateTempCategory(context);  
         DeleteCategorySafe(context, categoryId: 1);        
         DeleteCategorySafe(context, categoryId: tempCategoryId); 
-        DeleteCategorySafe(context, categoryId: 999);      
+        DeleteCategorySafe(context, categoryId: 999);
+        int tempCourseId = CreateTempCourseWithEnrollments(context);  
+        DeleteCourse(context, tempCourseId);                         
+        DeleteCourse(context, courseId: 999);                        
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -306,7 +309,6 @@ internal class Program
     }
     #endregion
 
-
     #region Read: Sub-categories
     static void ShowSubCategories(LearningPlatformContext context, int categoryId)
     {
@@ -555,6 +557,50 @@ internal class Program
         Console.WriteLine($"[DeleteCategory-Safe] '{category.Name}' was deleted.");
     }
     #endregion
+
+    #region Delete: Delete a course
+    static int CreateTempCourseWithEnrollments(LearningPlatformContext context)
+    {
+        var temp = new Course
+        {
+            Title = "Temporary Course",
+            Description = "Created only to test deletion",
+            Price = 10m,
+            Level = CourseLevel.Beginner,
+            IsPublished = true,
+            PublishedDate = DateTime.Now,
+            InstructorId = 1,
+            CategoryId = 3
+        };
+
+        context.Courses.Add(temp);
+        context.SaveChanges();
+        context.Enrollments.AddRange(
+            new Enrollment { StudentId = 1, CourseId = temp.Id, EnrollmentDate = DateTime.Now, Progress = 0, Status = EnrollmentStatus.Active },
+            new Enrollment { StudentId = 2, CourseId = temp.Id, EnrollmentDate = DateTime.Now, Progress = 0, Status = EnrollmentStatus.Active });
+        context.SaveChanges();
+        Console.WriteLine($"[Setup] Temporary course created (Id = {temp.Id}) with 2 enrollments.");
+        return temp.Id;
+    }
+    static void DeleteCourse(LearningPlatformContext context, int courseId)
+    {
+        var course = context.Courses.Find(courseId);
+        if (course == null)
+        {
+            Console.WriteLine($"[DeleteCourse] Course with Id {courseId} was not found.");
+            return;
+        }
+        int before = context.Enrollments.Count(e => e.CourseId == courseId);
+        Console.WriteLine($"[DeleteCourse] '{course.Title}' has {before} enrollment(s) before deleting.");
+        context.Courses.Remove(course);
+        context.SaveChanges();
+        int after = context.Enrollments.Count(e => e.CourseId == courseId);
+        Console.WriteLine($"[DeleteCourse] '{course.Title}' deleted. Enrollments after deleting: {after}.");
+
+    }
+    #endregion
+
+
 
 
 

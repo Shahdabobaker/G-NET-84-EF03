@@ -27,7 +27,10 @@ internal class Program
         EnrollStudent(context, studentId: 1, courseId: 5);    
         EnrollStudent(context, studentId: 1, courseId: 4);   
         EnrollStudent(context, studentId: 999, courseId: 1);  
-        EnrollStudent(context, studentId: 1, courseId: 999);  
+        EnrollStudent(context, studentId: 1, courseId: 999);
+        Console.WriteLine("\n===== READ =====");
+        FindCourse(context, id: 1, title: "Advanced EF Core");      // both found
+        FindCourse(context, id: 999, title: "Not A Real Course");   // both not found
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -231,6 +234,25 @@ internal class Program
         Console.WriteLine($"[Enroll] {student.FullName} was enrolled in '{course.Title}'.");
     }
     #endregion
+
+    #region Read: Find a course
+    static void FindCourse(LearningPlatformContext context, int id, string title)
+    {
+        var byId = context.Courses.Find(id);
+        if (byId == null)
+            Console.WriteLine($"[FindCourse] Find({id}): not found.");
+        else
+            Console.WriteLine($"[FindCourse] Find({id}): {byId.Title} - Price = {byId.Price}");
+
+        var byTitle = context.Courses.FirstOrDefault(c => c.Title == title);
+        if (byTitle == null)
+            Console.WriteLine($"[FindCourse] FirstOrDefault('{title}'): not found.");
+        else
+            Console.WriteLine($"[FindCourse] FirstOrDefault('{title}'): Id = {byTitle.Id}, Price = {byTitle.Price}");
+    }
+    #endregion
+
+
 
 
 }

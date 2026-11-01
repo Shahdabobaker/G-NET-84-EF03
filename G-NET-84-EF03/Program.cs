@@ -34,7 +34,10 @@ internal class Program
         FilterCourses(context, minPrice: 30m, maxPrice: 70m);      
         FilterCourses(context, minPrice: 1000m, maxPrice: 2000m);
         ShowSubCategories(context, categoryId: 1);    
-        ShowSubCategories(context, categoryId: 99);   
+        ShowSubCategories(context, categoryId: 99);
+        CourseRoster(context, courseId: 1);     
+        CourseRoster(context, courseId: 4);     
+        CourseRoster(context, courseId: 999);   
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -321,6 +324,37 @@ internal class Program
             Console.WriteLine($"   {name}");
     }
     #endregion
+
+    #region Read: Course roster
+    static void CourseRoster(LearningPlatformContext context, int courseId)
+    {
+        var course = context.Courses.Find(courseId);
+        if (course == null)
+        {
+            Console.WriteLine($"[Roster] Course with Id {courseId} was not found.");
+            return;
+        }
+        var studentIds = context.Enrollments
+                                .Where(e => e.CourseId == courseId)
+                                .Select(e => e.StudentId)
+                                .ToList();
+
+        Console.WriteLine($"[Roster] '{course.Title}' has {studentIds.Count} enrolled student(s).");
+
+        if (studentIds.Count == 0)
+            return;
+        var names = context.Students
+                           .Where(s => studentIds.Contains(s.Id))
+                           .OrderBy(s => s.FullName)
+                           .Select(s => s.FullName)
+                           .ToList();
+
+        foreach (var name in names)
+            Console.WriteLine($"   {name}");
+    }
+    #endregion
+
+
 
 
 

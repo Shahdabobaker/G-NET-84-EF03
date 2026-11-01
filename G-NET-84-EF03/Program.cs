@@ -1,10 +1,80 @@
-﻿namespace G_NET_84_EF03
+﻿using G_NET_84_EF03.Data;
+using G_NET_84_EF03.Entities;
+using G_NET_84_EF03.Enums;
+using Microsoft.EntityFrameworkCore;
+
+namespace G_NET_84_EF03;
+
+internal class Program
 {
-    internal class Program
+    static void Main(string[] args)
     {
-        static void Main(string[] args)
+        using var context = new LearningPlatformContext();
+
+        // Apply pending migrations (creates/updates the database)
+        context.Database.Migrate();
+
+        #region Part 02: Seeding from code (Students & Enrollments)
+        SeedStudentsAndEnrollments(context);
+        #endregion
+    }
+
+    #region Part 02: Seeding from code (Students & Enrollments)
+    // At least 5 students and 8 enrollments covering all three statuses.
+    // Seed only when the table is empty, so running the app twice
+    // does not duplicate data.
+    static void SeedStudentsAndEnrollments(LearningPlatformContext context)
+    {
+        if (!context.Students.Any())
         {
-            Console.WriteLine("Hello, World!");
+            var students = new List<Student>
+            {
+                new Student { FullName = "Sara Mohamed",  Email = "sara@mail.com",  DateOfBirth = new DateTime(2000, 5, 12) },
+                new Student { FullName = "Ali Mahmoud",   Email = "ali@mail.com",   DateOfBirth = new DateTime(1999, 8, 3)  },
+                new Student { FullName = "Nour Hassan",   Email = "nour@mail.com",  DateOfBirth = new DateTime(2001, 1, 25) },
+                new Student { FullName = "Youssef Adel",  Email = "youssef@mail.com", DateOfBirth = new DateTime(1998, 11, 9) },
+                new Student { FullName = "Laila Samir",   Email = "laila@mail.com", DateOfBirth = new DateTime(2002, 3, 30) }
+            };
+
+            context.Students.AddRange(students);
+            context.SaveChanges();
+            Console.WriteLine($"Seeded {students.Count} students.");
+        }
+        else
+        {
+            Console.WriteLine("Students already exist, skipping seed.");
+        }
+
+        if (!context.Enrollments.Any())
+        {
+            // Read the generated student Ids (works even if Ids don't start at 1)
+            var ids = context.Students
+                             .OrderBy(s => s.Id)
+                             .Select(s => s.Id)
+                             .Take(5)
+                             .ToList();
+
+            // Only published courses (Ids 1, 2, 3, 5) accept enrollments
+            var enrollments = new List<Enrollment>
+            {
+                new Enrollment { StudentId = ids[0], CourseId = 1, EnrollmentDate = new DateTime(2026, 2, 1),  Progress = 100, Status = EnrollmentStatus.Completed, FinalGrade = 92.50m },
+                new Enrollment { StudentId = ids[0], CourseId = 2, EnrollmentDate = new DateTime(2026, 3, 5),  Progress = 40,  Status = EnrollmentStatus.Active },
+                new Enrollment { StudentId = ids[1], CourseId = 1, EnrollmentDate = new DateTime(2026, 2, 10), Progress = 60,  Status = EnrollmentStatus.Active },
+                new Enrollment { StudentId = ids[1], CourseId = 3, EnrollmentDate = new DateTime(2026, 3, 15), Progress = 20,  Status = EnrollmentStatus.Dropped },
+                new Enrollment { StudentId = ids[2], CourseId = 2, EnrollmentDate = new DateTime(2026, 3, 20), Progress = 100, Status = EnrollmentStatus.Completed, FinalGrade = 85.00m },
+                new Enrollment { StudentId = ids[2], CourseId = 5, EnrollmentDate = new DateTime(2026, 4, 25), Progress = 30,  Status = EnrollmentStatus.Active },
+                new Enrollment { StudentId = ids[3], CourseId = 3, EnrollmentDate = new DateTime(2026, 4, 1),  Progress = 10,  Status = EnrollmentStatus.Dropped },
+                new Enrollment { StudentId = ids[4], CourseId = 1, EnrollmentDate = new DateTime(2026, 4, 10), Progress = 75,  Status = EnrollmentStatus.Active }
+            };
+
+            context.Enrollments.AddRange(enrollments);
+            context.SaveChanges();
+            Console.WriteLine($"Seeded {enrollments.Count} enrollments.");
+        }
+        else
+        {
+            Console.WriteLine("Enrollments already exist, skipping seed.");
         }
     }
+    #endregion
 }

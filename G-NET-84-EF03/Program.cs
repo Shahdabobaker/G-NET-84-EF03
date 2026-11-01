@@ -32,7 +32,9 @@ internal class Program
         FindCourse(context, id: 1, title: "Advanced EF Core");      
         FindCourse(context, id: 999, title: "Not A Real Course");
         FilterCourses(context, minPrice: 30m, maxPrice: 70m);      
-        FilterCourses(context, minPrice: 1000m, maxPrice: 2000m);  
+        FilterCourses(context, minPrice: 1000m, maxPrice: 2000m);
+        ShowSubCategories(context, categoryId: 1);    
+        ShowSubCategories(context, categoryId: 99);   
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -281,6 +283,45 @@ internal class Program
             Console.WriteLine($"   {c.Title} | {c.Level} | {c.Price}");
     }
     #endregion
+
+
+    #region Read: Sub-categories
+    static void ShowSubCategories(LearningPlatformContext context, int categoryId)
+    {
+        var category = context.Categories.Find(categoryId);
+        if (category == null)
+        {
+            Console.WriteLine($"[SubCategories] Category with Id {categoryId} was not found.");
+            return;
+        }
+
+        // Direct children: categories whose parent is this category
+        var subCategories = context.Categories
+                                   .Where(c => c.ParentCategoryId == categoryId)
+                                   .OrderBy(c => c.Name)
+                                   .Select(c => c.Name)
+                                   .ToList();
+
+        Console.WriteLine($"[SubCategories] Direct sub-categories of '{category.Name}':");
+        if (subCategories.Count == 0)
+            Console.WriteLine("   (none)");
+        else
+            foreach (var name in subCategories)
+                Console.WriteLine($"   {name}");
+
+        // Top-level categories: categories without a parent
+        var topLevel = context.Categories
+                              .Where(c => c.ParentCategoryId == null)
+                              .OrderBy(c => c.Name)
+                              .Select(c => c.Name)
+                              .ToList();
+
+        Console.WriteLine("[SubCategories] Top-level categories:");
+        foreach (var name in topLevel)
+            Console.WriteLine($"   {name}");
+    }
+    #endregion
+
 
 
 

@@ -59,7 +59,9 @@ internal class Program
         DeleteCategorySafe(context, categoryId: 999);
         int tempCourseId = CreateTempCourseWithEnrollments(context);  
         DeleteCourse(context, tempCourseId);                         
-        DeleteCourse(context, courseId: 999);                        
+        DeleteCourse(context, courseId: 999);
+        Console.WriteLine("\n===== BULK =====");
+        BulkRaisePrice(context, CourseLevel.Beginner);
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -599,6 +601,21 @@ internal class Program
 
     }
     #endregion
+
+    #region Bulk: Bulk price raise
+    static void BulkRaisePrice(LearningPlatformContext context, CourseLevel level)
+    {
+        int affected = context.Courses
+                              .Where(c => c.IsPublished && c.Level == level)
+                              .ExecuteUpdate(s => s.SetProperty(c => c.Price, c => c.Price * 1.10m));
+        if (affected == 0)
+            Console.WriteLine($"[BulkRaisePrice] No published {level} courses were found. Nothing changed.");
+        else
+            Console.WriteLine($"[BulkRaisePrice] Price raised by 10% for published {level} courses. Rows affected: {affected}");
+    }
+    #endregion
+
+
 
 
 

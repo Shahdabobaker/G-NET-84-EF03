@@ -62,6 +62,7 @@ internal class Program
         DeleteCourse(context, courseId: 999);
         Console.WriteLine("\n===== BULK =====");
         BulkRaisePrice(context, CourseLevel.Beginner);
+        BulkDeleteDropped(context);
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -614,6 +615,21 @@ internal class Program
             Console.WriteLine($"[BulkRaisePrice] Price raised by 10% for published {level} courses. Rows affected: {affected}");
     }
     #endregion
+
+    #region Bulk: Bulk delete
+    static void BulkDeleteDropped(LearningPlatformContext context)
+    {
+        int deleted = context.Enrollments
+                             .Where(e => e.Status == EnrollmentStatus.Dropped)
+                             .ExecuteDelete();
+        if (deleted == 0)
+            Console.WriteLine("[BulkDeleteDropped] No Dropped enrollments were found. Nothing deleted.");
+        else
+            Console.WriteLine($"[BulkDeleteDropped] Dropped enrollments deleted. Rows affected: {deleted}");
+    }
+    #endregion
+
+
 
 
 

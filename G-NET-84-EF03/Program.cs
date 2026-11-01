@@ -19,6 +19,9 @@ internal class Program
         #endregion
         Console.WriteLine("\n===== CREATE =====");
         AddInstructor(context);
+        AddCourse(context, instructorId: 1, categoryId: 3);  
+        AddCourse(context, instructorId: 99, categoryId: 3);  
+        AddCourse(context, instructorId: 1, categoryId: 99);  
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -79,6 +82,7 @@ internal class Program
         }
     }
     #endregion
+
     #region Create: Add an instructor
     // Insert a new instructor and print the generated Id.
     static void AddInstructor(LearningPlatformContext context)
@@ -104,6 +108,49 @@ internal class Program
         context.SaveChanges();
 
         Console.WriteLine($"[AddInstructor] Instructor added. Generated Id = {instructor.Id}");
+    }
+    #endregion
+
+    #region Create: Add a course
+    static void AddCourse(LearningPlatformContext context, int instructorId, int categoryId)
+    {
+        if (!context.Instructors.Any(i => i.Id == instructorId))
+        {
+            Console.WriteLine($"[AddCourse] Instructor with Id {instructorId} was not found.");
+            return;
+        }
+
+        if (!context.Categories.Any(c => c.Id == categoryId))
+        {
+            Console.WriteLine($"[AddCourse] Category with Id {categoryId} was not found.");
+            return;
+        }
+
+        string title = "Clean Architecture in .NET";
+
+        // Avoid adding the same course on every run
+        if (context.Courses.Any(c => c.Title == title))
+        {
+            Console.WriteLine($"[AddCourse] A course titled '{title}' already exists.");
+            return;
+        }
+
+        var course = new Course
+        {
+            Title = title,
+            Description = "Design maintainable .NET applications.",
+            Price = 89.99m,
+            Level = CourseLevel.Advanced,
+            IsPublished = false,
+            PublishedDate = null,
+            InstructorId = instructorId,
+            CategoryId = categoryId
+        };
+
+        context.Courses.Add(course);
+        context.SaveChanges();
+
+        Console.WriteLine($"[AddCourse] Course added. Generated Id = {course.Id}");
     }
     #endregion
 }

@@ -23,6 +23,11 @@ internal class Program
         AddCourse(context, instructorId: 99, categoryId: 3);  
         AddCourse(context, instructorId: 1, categoryId: 99);
         AddStudents(context);
+        EnrollStudent(context, studentId: 1, courseId: 5);    
+        EnrollStudent(context, studentId: 1, courseId: 5);    
+        EnrollStudent(context, studentId: 1, courseId: 4);   
+        EnrollStudent(context, studentId: 999, courseId: 1);  
+        EnrollStudent(context, studentId: 1, courseId: 999);  
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -181,5 +186,51 @@ internal class Program
             Console.WriteLine($"   Id = {s.Id}, Name = {s.FullName}");
     }
     #endregion
+
+    #region Create: Enroll a student
+    static void EnrollStudent(LearningPlatformContext context, int studentId, int courseId)
+    {
+        var student = context.Students.Find(studentId);
+        if (student == null)
+        {
+            Console.WriteLine($"[Enroll] Refused: student {studentId} was not found.");
+            return;
+        }
+
+        var course = context.Courses.Find(courseId);
+        if (course == null)
+        {
+            Console.WriteLine($"[Enroll] Refused: course {courseId} was not found.");
+            return;
+        }
+
+        if (!course.IsPublished)
+        {
+            Console.WriteLine($"[Enroll] Refused: course '{course.Title}' is not published yet.");
+            return;
+        }
+
+        if (context.Enrollments.Any(e => e.StudentId == studentId && e.CourseId == courseId))
+        {
+            Console.WriteLine($"[Enroll] Refused: {student.FullName} is already enrolled in '{course.Title}'.");
+            return;
+        }
+
+        var enrollment = new Enrollment
+        {
+            StudentId = studentId,
+            CourseId = courseId,
+            EnrollmentDate = DateTime.Now,
+            Progress = 0,
+            Status = EnrollmentStatus.Active
+        };
+
+        context.Enrollments.Add(enrollment);
+        context.SaveChanges();
+
+        Console.WriteLine($"[Enroll] {student.FullName} was enrolled in '{course.Title}'.");
+    }
+    #endregion
+
 
 }

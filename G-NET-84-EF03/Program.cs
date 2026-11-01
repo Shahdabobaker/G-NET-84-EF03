@@ -51,7 +51,12 @@ internal class Program
         PublishCourse(context, courseId: 999);
         Console.WriteLine("\n===== DELETE =====");
         Unenroll(context, studentId: 3, courseId: 5);    
-        Unenroll(context, studentId: 999, courseId: 1);  
+        Unenroll(context, studentId: 999, courseId: 1);
+        DeleteCategoryUnsafe(context, categoryId: 1);      
+        int tempCategoryId = CreateTempCategory(context);  
+        DeleteCategorySafe(context, categoryId: 1);        
+        DeleteCategorySafe(context, categoryId: tempCategoryId); 
+        DeleteCategorySafe(context, categoryId: 999);      
     }
 
     #region Part 02: Seeding from code (Students & Enrollments)
@@ -482,6 +487,76 @@ internal class Program
         Console.WriteLine($"[Unenroll] Enrollment of student {studentId} in course {courseId} was deleted.");
     }
     #endregion
+
+    #region Delete: Delete a category
+    static void DeleteCategoryUnsafe(LearningPlatformContext context, int categoryId)
+    {
+        context.ChangeTracker.Clear();
+        var category = context.Categories.Find(categoryId);
+        if (category == null)
+        {
+            Console.WriteLine($"[DeleteCategory-Unsafe] Category with Id {categoryId} was not found.");
+            return;
+        }
+
+        try
+        {
+            Console.WriteLine($"[DeleteCategory-Unsafe] Trying to delete '{category.Name}' without checking...");
+            context.Categories.Remove(category);
+            context.SaveChanges();   
+            Console.WriteLine("[DeleteCategory-Unsafe] Deleted.");
+        }
+        catch (DbUpdateException ex)
+        {
+            Console.WriteLine($"[DeleteCategory-Unsafe] DbUpdateException: {ex.Message}");
+            Console.WriteLine($"[DeleteCategory-Unsafe] Reason: {ex.InnerException?.Message}");
+            context.ChangeTracker.Clear();
+        }
+    }
+    static int CreateTempCategory(LearningPlatformContext context)
+    {
+        var existing = context.Categories.FirstOrDefault(c => c.Name == "Temporary Category");
+        if (existing != null)
+            return existing.Id;
+        var temp = new Category
+        {
+            Name = "Temporary Category",
+            Description = "Created only to test deletion",
+            ParentCategoryId = null
+        };
+        context.Categories.Add(temp);
+        context.SaveChanges();
+        Console.WriteLine($"[Setup] Temporary category created (Id = {temp.Id}).");
+        return temp.Id;
+    }
+    static void DeleteCategorySafe(LearningPlatformContext context, int categoryId)
+    {
+        var category = context.Categories.Find(categoryId);
+        if (category == null)
+        {
+            Console.WriteLine($"[DeleteCategory-Safe] Category with Id {categoryId} was not found.");
+            return;
+        }
+
+        if (context.Categories.Any(c => c.ParentCategoryId == categoryId))
+        {
+            Console.WriteLine($"[DeleteCategory-Safe] Refused: '{category.Name}' still has sub-categories.");
+            return;
+        }
+
+        if (context.Courses.Any(c => c.CategoryId == categoryId))
+        {
+            Console.WriteLine($"[DeleteCategory-Safe] Refused: '{category.Name}' still has courses.");
+            return;
+        }
+
+        context.Categories.Remove(category);
+        context.SaveChanges();
+        Console.WriteLine($"[DeleteCategory-Safe] '{category.Name}' was deleted.");
+    }
+    #endregion
+
+
 
 
 
